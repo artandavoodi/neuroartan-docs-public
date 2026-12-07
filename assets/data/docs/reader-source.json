@@ -1,0 +1,10 @@
+{
+  "source": "artandavoodi/neuroartan-website",
+  "commit": "2ecb5977eb2c8b966bb9235a775ae13718387281",
+  "files": {
+    "assets/css/core/04-systems/document-reader.css": "6061f5bf3f5e327ac38b255911f2e3ea8a58cbe83c37cdb13f97abb5b1196879",
+    "assets/js/core/02-systems/document-reader.js": "3e3933dae3bd3f5d27a104d7afa14f0f37d67eb91b2d264e83d7735e3d509541",
+    "assets/js/core/02-systems/document-reader-markup.js": "ee422064cbf3c4b2ca39ea6c7f9e5762b7e44357fd4f0ca4b5e8202c5e7e28a4",
+    "assets/css/core/01-tokens/document-reader.tokens.css": "d03b3f28b165f4e2dacd3ba4f6364098c8b0145219444d3a071445df658d3139"
+  }
+}

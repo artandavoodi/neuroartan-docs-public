@@ -416,24 +416,19 @@ function sidebarGroupsFor(page) {
 function renderSidebar(root, page) {
   root.replaceChildren();
   sidebarGroupsFor(page).forEach((group) => {
-    const details = document.createElement("details");
-    details.className = "docs-sidebar__group";
-    details.open = true;
-
-    const summary = el("summary", "docs-sidebar__summary");
-    summary.append(el("span", "", group.title), img(ICONS.disclosure, "docs-sidebar__summary-icon"));
-    const list = el("ul", "docs-sidebar__list");
+    const section = el('section');
+    const title = el('h2','',group.title);
+    const list = el("nav");
+    list.setAttribute('aria-label',group.title);
 
     group.links.forEach((item) => {
-      const row = el("li");
-      const anchor = link(item.route, "docs-sidebar__link", item.title);
+      const anchor = link(item.route, "", item.title);
       if (routeMatches(item.route, page.route)) anchor.setAttribute("aria-current", "page");
-      row.append(anchor);
-      list.append(row);
+      list.append(anchor);
     });
 
-    details.append(summary, list);
-    root.append(details);
+    section.append(title, list);
+    root.append(section);
   });
 }
 
@@ -548,23 +543,6 @@ function renderArticleBody(root, page) {
   articleBlockEntries(page).forEach(({ block, id }) => root.append(renderBlock(block, id)));
 }
 
-function renderToc(root, page) {
-  root.replaceChildren();
-  const entries = articleBlockEntries(page).filter(({ block }) => block.title);
-  if (!entries.length) return;
-
-  root.append(el("h2", "docs-toc__title", "In this article"));
-  const list = el("ul", "docs-toc__list");
-  entries.forEach(({ block, id }) => {
-    const item = el("li");
-    const anchor = link(`#${id}`, "docs-toc__link", block.title);
-    anchor.dataset.docsTocTarget = id;
-    item.append(anchor);
-    list.append(item);
-  });
-  root.append(list);
-}
-
 function bindTocScrollState() {
   cleanupTocScrollState?.();
   cleanupTocScrollState = null;
@@ -640,13 +618,16 @@ function fallbackPage(route) {
 
 async function renderDetail(root, page) {
   root.innerHTML = await fetchText(DETAIL_SHELL_URL);
-  renderSidebar(root.querySelector("[data-docs-sidebar]"), page);
+  const layout=root.querySelector('[data-docs-layout]');
+  const sidebar=document.createElement('div');renderSidebar(sidebar,page);
+  layout.insertAdjacentHTML('afterbegin',readingNavigation({browseLabel:'Browse documentation',hideLabel:'Hide documentation',links:sidebar.innerHTML,escape:escapeMarkup}));
+  layout.insertAdjacentHTML('beforeend',readingProgress('Reading progress',escapeMarkup));
   renderBreadcrumb(root.querySelector("[data-docs-breadcrumb]"), page);
   renderArticleHeader(root.querySelector("[data-docs-article-header]"), page);
   renderRecommended(root.querySelector("[data-docs-recommended]"), page);
   renderArticleBody(root.querySelector("[data-docs-article-body]"), page);
-  renderToc(root.querySelector("[data-docs-toc]"), page);
   bindTocScrollState();
+  bindDocumentReaders(root);
 }
 
 async function renderCurrentRoute() {
@@ -700,3 +681,6 @@ initializeDocs().catch((error) => {
     root.append(failure);
   }
 });
+import {bindDocumentReaders} from '../../../../core/02-systems/document-reader.js';
+import {readingNavigation,readingProgress} from '../../../../core/02-systems/document-reader-markup.js';
+const escapeMarkup=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
